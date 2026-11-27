@@ -17,7 +17,11 @@ for (const [id, pack] of Object.entries(catalog.packs) as [string, any][]) {
     for (const [version, release] of Object.entries(pack.versions) as [string, any][]) {
         const archive = JSON.parse(artifact(release.url, release.sha256, release.bytes).toString());
         const manifest = JSON.parse(archive.files['pack.json']);
-        if (archive.schemaVersion !== 1 || manifest.id !== id || manifest.version !== version || manifest.hostApiVersion !== 1) throw new Error(`Invalid release: ${id}@${version}`);
+        if (archive.schemaVersion !== 1 || manifest.id !== id || manifest.version !== version) throw new Error(`Invalid release: ${id}@${version}`);
+        const hostApiVersion = manifest.hostApiVersion;
+        if ((hostApiVersion !== 1 && hostApiVersion !== 2) || hostApiVersion !== release.hostApiVersion) {
+            throw new Error(`Invalid host API version: ${id}@${version}`);
+        }
         for (const file of Object.keys(archive.files)) if (file.startsWith('/') || file.split('/').includes('..')) throw new Error(`Unsafe source path: ${file}`);
         for (const [entry, file] of Object.entries(release.exports)) if (!archive.files[(file as string).replace(/^\.\//, '')] || manifest.exports[entry] !== file) throw new Error(`Invalid export: ${id}/${entry}`);
         for (const [dependency, required] of Object.entries(release.dependencies)) if (!catalog.packs[dependency]?.versions[required as string]) throw new Error(`Missing dependency: ${dependency}@${required}`);
