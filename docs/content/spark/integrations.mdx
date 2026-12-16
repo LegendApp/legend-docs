@@ -65,6 +65,8 @@ Helpers are target-specific executables supplied by the app under `desktop.confi
 
 ## SQLite
 
+Install `@op-engineering/op-sqlite@18.2.1` in your app and rebuild the native host.
+
 ```ts
 import { openDatabase } from '@legendapp/spark/sqlite';
 
@@ -87,6 +89,8 @@ Blobs are `Uint8Array`; SQL NULL is null. Default integer mode rejects unsafe in
 
 ## WebView
 
+Install `react-native-webview@16.0.0` in your app and rebuild the native host.
+
 `/webview` exports an owned `WebView` component, props, events, and ref subset. Source is a URI with optional headers **or** inline HTML with optional `baseUri`. Normal React Native view props are supported; document content comes from source, not children.
 
 Refs request reload/back/forward, string messaging, or script injection; they do not promise navigation completion. Load/HTTP errors and navigation/message payloads are typed. Navigation interception is synchronous where emitted and is not a network security boundary. Consult platform limits for origins, headers, scripts, cookies, and popup behavior; this is not the whole `react-native-webview` API.
@@ -101,11 +105,11 @@ Refs request reload/back/forward, string messaging, or script injection; they do
 
 ## Camera
 
-`@legendapp/spark/camera` exposes VisionCamera with upstream semantics and automatic native compatibility patches. See [Camera](/spark/camera) for a preview example, permissions, and platform limits.
+Import VisionCamera directly. See [Camera](/spark/camera) for compatible versions, permissions, and a preview example.
 
 ## Rich text
 
-Use `@legendapp/spark/markdown` and `@legendapp/spark/html` to read and edit rich text. Spark installs and patches both Enriched backends. See [Rich text](/spark/rich-text) for components, formatting, and build settings.
+Use `@legendapp/spark/markdown` and `@legendapp/spark/html` to read and edit rich text. Install the corresponding Enriched backend in your app. See [Rich text](/spark/rich-text) for components, formatting, and build settings.
 
 ## Independent Hermes runtimes
 

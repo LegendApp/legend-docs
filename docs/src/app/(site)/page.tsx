@@ -276,8 +276,8 @@ function Spark() {
                 ))}
             </ol>
             <p className="relative border-t border-white/10 px-6 py-4 text-[13px] text-[#999ca3] md:px-12">
-                Not ready for production. macOS 14+ on Apple Silicon is the primary target, built on Expo SDK 54 and React
-                Native 0.81. Intel and Windows builds still need validation.
+                Not ready for production. macOS 14+ on Apple Silicon is the primary target, built on Expo SDK 55 and React
+                Native 0.83. Intel and Windows builds still need validation.
             </p>
         </div>
     );

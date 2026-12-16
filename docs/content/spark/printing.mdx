@@ -1,0 +1,39 @@
+---
+title: Printing and PDF export
+description: Show the macOS print panel or write a PDF directly to disk.
+---
+
+Use `@legendapp/spark/printing` on macOS to print text, HTML, a local PDF, a window, or a mounted React Native view. Check `getPrintingAvailability('printPanel')`, `getPrintingAvailability('pageSetup')`, or `getPrintingAvailability('pdfExport')` before offering each action.
+
+## Print a report
+
+```ts
+import { print, showPageSetup } from '@legendapp/spark/printing';
+
+async function printReport(text: string) {
+  const setup = await showPageSetup();
+  if (setup.canceled) return;
+  const result = await print({ type: 'text', text }, {
+    title: 'Report',
+    pageSetup: setup.pageSetup,
+  });
+  if (!result.canceled) return result.pageSetup;
+}
+```
+
+Skip `showPageSetup()` to use the system defaults. Pass `windowId` to associate the print panel with an open window. Canceling either panel resolves with `canceled: true`.
+
+## Save a PDF without a panel
+
+```ts
+import { exportPDF } from '@legendapp/spark/printing';
+
+async function saveReport(text: string, path: string) {
+  const result = await exportPDF({ type: 'text', text }, path);
+  return result.numberOfPages;
+}
+```
+
+Choose an absolute output path with a [save dialog](/spark/files#dialogs) or supply an app-owned path. Export replaces an existing file atomically. Handle `E_READ_ONLY` and `E_NO_SPACE` so users can choose another location.
+
+See the [printing reference](https://github.com/LegendApp/legend-spark/blob/v0.0.9/docs/printing.md) for paper dimensions, margins, and content-specific limits.

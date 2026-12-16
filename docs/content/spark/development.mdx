@@ -51,6 +51,10 @@ SPARK_MACOS_ARCH=x64 npx --no-install spark dev
 
 `SPARK_MACOS_ARCH=arm64|x64` and `SPARK_WINDOWS_ARCH=x64|arm64` select build targets. The matching architecture is part of runtime compatibility. Intel macOS and Windows native builds and runtime behavior still need validation. No hosted Windows Runner exists; build one locally.
 
+### Native projects and patches
+
+Run `npx --no-install spark prebuild --platform macos` to generate the Xcode project and install Pods without compiling. To patch a dependency, run `spark patch <lib>`, edit the temporary copy at the path it prints, then run `spark patch <lib> --done`. Commit the saved patch. Spark 0.0.8 and later rebuild the native host when a native patch changes, including patches in an owning workspace. Save your work before restarting development because Spark closes and reopens the app when it reapplies a changed patch.
+
 ## Production selection
 
 ```sh
@@ -72,7 +76,7 @@ npx --no-install spark upgrade --dry-run
 npx --no-install spark upgrade
 ```
 
-Upgrade stays on your current release channel and applies versioned migrations. See [Upgrading Spark](/spark/migration) to move from a preview to 0.0.1. Keep React and Expo on Spark's tested pins. Doctor also reports outdated Enriched HTML web dependencies; upgrade repairs their pins.
+Upgrade stays on your current release channel and applies versioned migrations. See [Upgrading Spark](/spark/migration) for changes through 0.0.9. Keep React and Expo on Spark's tested pins. Doctor also reports outdated Enriched HTML web dependencies; upgrade repairs their pins.
 
 Build logs and diagnostic reports live under `.spark/`. Keep generated diagnostics out of version control.
 

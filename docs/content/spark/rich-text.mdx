@@ -77,7 +77,7 @@ Use an opaque `style.backgroundColor` for editable previews; it defaults to whit
 
 ## Installation and build settings
 
-Spark installs Enriched Markdown and Enriched HTML 1.1.1 and applies compatibility patches automatically. No separate backend install is needed. Existing apps can run `spark doctor` and `spark upgrade` to repair outdated web dependency pins.
+Install `react-native-enriched-markdown@1.2.0` for Markdown or `react-native-enriched-html@1.1.1` for HTML. Spark applies compatibility patches to the installed libraries. Rebuild the native host with `spark build --dev`. For universal apps, exclude both native libraries in `expoByPlatform.windows.autolinking.exclude` when targeting Windows.
 
 Math and syntax highlighting need per-app build settings and can download large assets. To disable them in `package.json`:
 

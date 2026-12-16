@@ -3,14 +3,19 @@ title: Camera
 description: VisionCamera previews, permissions, and automatic native compatibility patches.
 ---
 
-`@legendapp/spark/camera` exposes VisionCamera components, device/permission hooks, photo/video outputs, and session APIs with upstream semantics. It also exports `NitroImage` and its `Image` type. Advanced APIs remain available from `react-native-vision-camera` directly.
+Spark 0.0.2 removed the camera wrapper. Import camera APIs directly from VisionCamera and image APIs from Nitro Image. Install the compatible versions in your app and rebuild the native host.
+
+```sh
+npm install --save-exact react-native-vision-camera@5.2.3 react-native-nitro-image@0.15.2 react-native-nitro-modules@0.37.0
+npx --no-install spark build --dev
+```
 
 ## Camera preview
 
 ```tsx
 import {
   Camera, useCameraDevices, useCameraPermission, usePhotoOutput,
-} from '@legendapp/spark/camera';
+} from 'react-native-vision-camera';
 import { Button } from 'react-native';
 
 export function PhotoCamera() {
@@ -25,9 +30,7 @@ export function PhotoCamera() {
 }
 ```
 
-## Installation and permissions
-
-Spark installs VisionCamera 5.2.3, Nitro Image 0.15.2, and Nitro Modules 0.37.0. Compatibility patches apply automatically, including when install scripts were disabled. No separate camera install is needed. Production builds can remove unused camera code.
+## Permissions and platforms
 
 iOS and Android use upstream implementations; Spark adds macOS 14+ AppKit patches. Windows and web are unsupported. Live capture and mobile acceptance remain unverified; see the [prototype evidence and limits](https://github.com/LegendApp/legend-spark/blob/main/docs/camera-prototype.md).
 

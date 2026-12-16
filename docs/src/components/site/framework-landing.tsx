@@ -134,8 +134,8 @@ export function FrameworkLanding() {
                         </pre>
                     </div>
                     <figcaption className="mt-3 text-xs text-[#787c85]">
-                        Spark 0.0.1 API ·{' '}
-                        <Link href="/spark/overview" className="text-[#91c7e9] hover:text-white">
+                        Spark API ·{' '}
+                        <Link href="/spark/getting-started" className="text-[#91c7e9] hover:text-white">
                             see Getting started
                         </Link>
                     </figcaption>
@@ -231,7 +231,7 @@ export function FrameworkLanding() {
                             still need native validation.
                         </p>
                         <p>
-                            Spark 0.0.1 downloads a matching macOS Apple Silicon Runner on first launch.
+                            Spark downloads a matching macOS Apple Silicon Runner on first launch.
                             Test signed distribution with your own app and credentials.
                         </p>
                     </div>

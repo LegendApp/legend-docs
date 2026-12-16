@@ -1,0 +1,51 @@
+---
+title: Workspace search
+description: Find files by name and search their contents with an index that follows filesystem changes on macOS.
+---
+
+Use `@legendapp/spark/fff` to search a folder repeatedly, for example from a **Find in Files** panel. For a one-time directory walk, use [`scanFiles`](/spark/files#watching-and-scanning).
+
+Spark 0.0.9 bundles the native fff engine. Import it in macOS code and run `npx --no-install spark build --dev` to build a custom runtime. Apps using the published SDK need no Rust installation or separate search service. The native library includes Apple Silicon and Intel slices. Runtime testing covers Apple Silicon.
+
+## Search a folder
+
+Pass an absolute directory path. Each finder owns its index and watcher, so two workspaces can stay open independently. This one-off example closes the finder even if indexing times out.
+
+```ts
+import { FileFinder } from '@legendapp/spark/fff';
+
+async function searchProject(basePath: string) {
+  const finder = await FileFinder.create({ basePath });
+  try {
+    if (!(await finder.waitForIndexReady(30_000))) {
+      throw new Error('Indexing timed out');
+    }
+    const files = await finder.fileSearch('src/index', { pageSize: 20 });
+    const matches = await finder.grep('*.ts export function', {
+      mode: 'plain',
+      classifyDefinitions: 'classify',
+      beforeContext: 1,
+      afterContext: 1,
+      pageSize: 30,
+    });
+    return { files: files.items, matches: matches.items };
+  } finally {
+    await finder.close();
+  }
+}
+```
+
+`fileSearch` ranks fuzzy filename and path matches. Use `pageIndex` and `pageSize` for more pages. The grep query above limits the search to TypeScript files. Choose `plain`, `fuzzy`, or `regex`. Check `regexFallbackError` when an invalid pattern falls back to literal text.
+
+Grep paginates by file, so a page can contain more matches than requested. Pass `nextCursor` as `cursor` with the same query and options until it is undefined. Each match has a one-based `lineNumber`. The column and half-open `matchRanges` count UTF-8 bytes. Convert offsets before slicing JavaScript strings, especially for accented text and emoji.
+
+## Keep results current
+
+For an interactive panel, create the finder when the workspace opens and keep it across queries.
+
+1. Display `getScanProgress()` between short readiness waits. A long wait holds this finder's queue.
+2. Await `waitForWatcher()` before making edits. Register `const id = await finder.watch(refresh)` to rerun the visible query when a batch arrives. Call `await finder.unwatch(id)` when the panel closes.
+3. Before each new query, call `finder.cancelSearches()`. Handle canceled promises and use a request counter to ignore late results. An active native call can finish after cancellation. For live grep, set `timeBudgetMs` and `enforceTimeBudget: true` to limit work.
+4. Call `await finder.close()` when the workspace closes. Use `dispose()` for immediate JS invalidation when cleanup cannot be awaited.
+
+See the [macOS example and benchmark](https://github.com/LegendApp/legend-spark/tree/v0.0.9/examples/fff) and [finder options](https://github.com/LegendApp/legend-spark/blob/v0.0.9/packages/fff/README.md) for Git status, persistent ranking, and query history.

@@ -38,7 +38,11 @@ export function Preferences() {
 
 Controls share `disabled`, `accessibilityLabel`, `testID`, layout `style`, `onError`, and a `ControlRef` supporting `measureInWindow`. Shared refs do not expose backend objects or a universal focus/text mutation API.
 
-TextInput is single-line and supports either controlled `value` or uncontrolled `defaultValue`. Those modes are mutually exclusive; remount to switch modes/reset an uncontrolled field. Defaults initialize once. Controlled desktop edits acknowledge native event counts; mobile controlled editing uses React Native TextInput.
+`TextInput` supports multiline editing and either controlled `value` or uncontrolled `defaultValue`. Those modes are mutually exclusive; remount to switch modes/reset an uncontrolled field. Defaults initialize once. Controlled desktop edits acknowledge native event counts; mobile controlled editing uses React Native TextInput.
+
+Single-line fields center text vertically. Padding insets the text inside the field. Use `onFocus`, `onBlur`, `onSubmitEditing`, and the input ref’s `focus()` and `blur()`. Windows rejects custom color, padding and `maxLength={0}`, and `blur()` throws. On macOS, use `macos={{ showFocusRing: false }}` to hide the focus ring.
+
+Use a controlled `Switch` with a boolean `value` and `onValueChange`. `Checkbox` supports macOS, Windows and web. `RadioGroup` and borderless `Select` support macOS and web.
 
 Select and SegmentedControl share unique string-valued options and controlled `value`/`onValueChange`. Labels may repeat; a missing selected value does not implicitly select the first option. A parent that declines a choice retains its current selection.
 
@@ -51,15 +55,18 @@ Select and SegmentedControl share unique string-valued options and controlled `v
 
 `getControlAvailability` is synchronous. Missing/unsupported native controls report through `onError` (default console logging) and render a disabled fallback with current label/text. Invalid props throw during render. A fallback is not a functioning native control.
 
-Mobile Button/Select use optional `@expo/ui@0.2.0-beta.9` with Expo 54; Compose requires a development build. Windows native controls still need validation.
+Mobile Button/Select use optional `@expo/ui@55.0.17` with Expo 55; Compose requires a development build. Windows native controls still need validation.
 
 ## Specialized macOS views
 
 | Import | Contract |
 | --- | --- |
+| `/ui/progress` | Standalone `ProgressIndicator` |
+| `/ui/popover`, `/ui/sheet` | Anchored popovers and window sheets |
+| `/ui/table` | Native tables with column resize events |
 | `/ui/search` | `TextInputSearch`, controlled/default input, explicit appearance, focus/blur/measurement ref |
-| `/ui/sidebar` | Controlled nullable `selectedId`, required `onSelectionChange`, item-array or `SidebarItem` composition, typed context-menu coordinates |
-| `/ui/split-view` | `SidebarSplitView` with named `sidebar`/`content` panes, an optional `list` column, grouped title-bar options and provisional/ready layout events |
+| `/ui/sidebar` | Single or multiple selection, groups, collapsible trees, counts and double-clicks |
+| `/ui/split-view` | Nestable `SplitView` and `SidebarSplitView` with optional list and inspector panes |
 | `/ui/swipe` | `SwipeActions` with `leadingActions`/`trailingActions`, required `onAction`, and `getSwipeActionsAvailability`; `SwipeAction`/`SwipeActionsProps` types |
 | `/ui/glass` | `GlassView`, regular/clear styles and RN color tint; native effect requires macOS 26 |
 | `/ui/symbol` | `SFSymbol`, Apple-specific symbol names, layout/accessibility props and missing-symbol errors |
@@ -97,13 +104,13 @@ import { Text } from 'react-native';
 
 ## Settings windows
 
-`/settings/window` exports `SettingsWindow`, `VirtualizedSettingsWindow`, named props/pages, and `createSettingsWindowOptions`. Both use `{ id, title, render }` pages and an explicit `windowId`. Use controlled `selectedPageId`/`onSelectionChange` or mount-time `defaultPageId`, with one selection owner.
+On macOS, install `@legendapp/list` 3.7.3 or newer. Import `SettingsWindow`, `SettingsPage`, and `createSettingsWindowOptions` from `@legendapp/spark/ui/settings`. Register a hidden window with those options, then pass its `windowId` to `SettingsWindow`. Declare each page as a `SettingsPage` child with an `id` and `title`.
 
-This composition requires `@legendapp/list` and macOS split-view support. It shows a hidden window only after layout/initial-scroll readiness. When native split view is unavailable, the fallback has no readiness event and the settings window stays hidden. Handle `onError`; check availability before selecting this composition for a target.
+The sidebar follows the visible page in a shared scrolling view. Use `defaultPageId` or control selection with `selectedPageId` and `onSelectionChange`. The page heading replaces the native title by default. To show both, pass `{ macos: { titleBar: { titleVisibility: "visible" } } }` to `createSettingsWindowOptions`.
 
 ## Styling
 
-`/ui/uniwind` exports the same four common controls with optional `className` integration. Classes shape layout around native controls; arbitrary OS chrome styling is not promised. Explicit style takes precedence. `/ui/classnames` is a library-specific `clsx`/`tailwind-merge` convenience.
+`/ui/uniwind` exports common controls with optional `className` integration. Classes shape layout around native controls; arbitrary OS chrome styling is not promised. Explicit style takes precedence. `/ui/classnames` is a library-specific `clsx`/`tailwind-merge` convenience.
 
 Use ordinary React Native views/text for surrounding screens. Uniwind supports application theme choices `system`, `light`, and `dark`; theme persistence belongs to the app. Windows Appearance overrides update mounted WinUI controls through the native theme module.
 

@@ -25,7 +25,7 @@ test('every Spark registry creation command uses the untagged or next creator', 
 test('Spark onboarding keeps package manager variants, examples, and landing next steps', () => {
     const gettingStarted = read('content/spark/getting-started.mdx');
     // Fumadocs remarkNpm renders this fence as npm/pnpm/yarn/bun tabs.
-    expect(gettingStarted).toMatch(/^```npm\nnpm create @legendapp\/spark@next MyApp\n```$/m);
+    expect(gettingStarted).toMatch(/^```npm\nnpm create @legendapp\/spark MyApp\n```$/m);
     expect(gettingStarted).toContain('--latest');
     expect(gettingStarted).toContain('--spark-version <version|tag>');
     const examples = read('content/spark/examples.mdx');

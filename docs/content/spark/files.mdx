@@ -60,3 +60,11 @@ Close stops accepting new work, joins pending cleanup, and permits retry after n
 `scanFiles(paths, options)` is operation-scoped and currently macOS-only. Batches/progress belong to that invocation; concurrent scans do not share singleton callbacks. Results include totals and partial traversal errors. Abort stops between filesystem operations and rejects with `E_ABORTED` after native work stops; a pending OS call is not interrupted. Check `getFileScanAvailability()` when presenting this feature.
 
 All file helpers, scanning, and watching share `/files`. See [the complete file guide](https://github.com/LegendApp/legend-spark/blob/main/docs/files.md).
+
+## Desktop file integration
+
+For repeated filename or content queries on macOS, open a [workspace search index](/spark/fff). To save a document as a PDF, see [Printing and PDF export](/spark/printing).
+
+Check availability for each operation. On macOS, use `getBookmarkAvailability()` for security-scoped bookmarks, `getFullDiskAccessAvailability()` for permission status, and `getQuickLookAvailability()` for previews. File coordination and extended attributes also require macOS. Both desktop platforms expose Open With, file icons, thumbnails, quarantine information, and disk space.
+
+On macOS, `getDirectory('data')` uses the app's Spark directory under Application Support. Handle `E_READ_ONLY` and `E_NO_SPACE` separately from other write failures so the user can choose a writable destination or free space.

@@ -65,3 +65,22 @@ Use `macos.titleBar`, `macos.toolbar`, represented URI, window level, and startu
 `@legendapp/spark/windows/macos` exposes blur, toolbar text/search operations, and `addMacOSWindowListener` for title-bar/toolbar events. Toolbar popup events contain an `action` discriminating ordinary selection from `valueChanged`. Geometry animation stays in `/windows`.
 
 See the [window contract](https://github.com/LegendApp/legend-spark/blob/main/docs/api-window-contract.md) for all option/event types and platform restrictions.
+
+## Display details
+
+Use `getDisplays()` from `@legendapp/spark/windows` for basic geometry on macOS and Windows. On macOS, `@legendapp/spark/displays` adds safe-area insets, refresh rates, color space, and extended dynamic range headroom.
+
+```ts
+import { addDisplayListener, getDisplayAvailability, getDisplayDetails } from '@legendapp/spark/displays';
+
+async function observeDisplays() {
+  if (!getDisplayAvailability().available) return;
+  console.log(await getDisplayDetails());
+  const subscription = await addDisplayListener(({ added, removed, changed }) => {
+    console.log(added, removed, changed);
+  });
+  return () => subscription.remove();
+}
+```
+
+Call and await the returned cleanup function when observation ends. Each event includes the full `displays` snapshot. The `changed` array identifies the display and fields that changed.

@@ -12,14 +12,14 @@ Creating an app and running it with Spark Runner does not require Xcode or Cocoa
 ## Create an app
 
 ```npm
-npm create @legendapp/spark@next MyApp
+npm create @legendapp/spark MyApp
 ```
 
 The creator installs the app's dependencies, including the `spark` CLI. Commit the generated lockfile and `spark-packages/` archives so other machines can reinstall the same dependencies.
 
 ### Choose a release
 
-The creator uses its own bundled Spark release by default. Pass `--latest` for the current stable release or `--spark-version <version|tag>` for a specific release. If the selected release differs from the creator's version, it prints the exact matching creator command to run.
+The untagged command installs the stable creator. By default it creates an app with the matching Spark release. Pass `--latest` for the current stable release or `--spark-version <version|tag>` for a specific release. If the selected release differs from the creator's version, it prints the exact matching creator command to run.
 
 ## Run and edit
 
@@ -66,7 +66,7 @@ To prepare a signed, notarized archive with your Developer ID credentials, use `
 
 ## Contributing: build Spark from source
 
-For framework development, install Git and the checkout's pinned Bun **1.3.14**, in addition to Node and the native build tools above:
+For framework development, install Git, rustup (for the bundled macOS search library), and the checkout's pinned Bun **1.3.14**, in addition to Node and the native build tools above:
 
 ```sh
 git clone https://github.com/LegendApp/legend-spark.git
