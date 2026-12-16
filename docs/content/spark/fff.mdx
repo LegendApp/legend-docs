@@ -5,13 +5,11 @@ description: Find files by name and search their contents with an index that fol
 
 Use `@legendapp/spark/fff` to search a folder repeatedly, for example from a **Find in Files** panel. For a one-time directory walk, use [`scanFiles`](/spark/files#watching-and-scanning).
 
-Spark 0.0.9 bundles the native fff engine. Import it in macOS code and run `npx --no-install spark build --dev` to build a custom runtime. Apps using the published SDK need no Rust installation or separate search service. The native library includes Apple Silicon and Intel slices. Runtime testing covers Apple Silicon.
+Spark bundles the native fff engine. Import it in macOS code and run `npx --no-install spark build --dev` to build a custom runtime. Apps using the published SDK need no Rust installation or separate search service. The native library includes Apple Silicon and Intel slices. Runtime testing covers Apple Silicon.
 
 ## Search a folder
 
-Pass an absolute directory path. Each finder owns its index and watcher, so two workspaces can stay open independently. In the upcoming release, `create()` waits for the initial filesystem scan and rejects if it takes longer than 120 seconds. Content indexing continues in the background. You can search as soon as the finder resolves.
-
-**Spark 0.0.9** returns the finder before the scan finishes. On that version, call `await finder.waitForScan(120_000)` once inside the `try` block and handle a `false` result as a timeout.
+Pass an absolute directory path. Each finder owns its index and watcher, so two workspaces can stay open independently. Starting with Spark 0.0.10, `create()` waits for the initial filesystem scan and rejects if it takes longer than 120 seconds. Content indexing continues in the background. You can search as soon as the finder resolves.
 
 ```ts
 import { FileFinder } from '@legendapp/spark/fff';
@@ -42,9 +40,9 @@ Grep paginates by file, so a page can contain more matches than requested. Pass 
 
 For an interactive panel, create the finder when the workspace opens and keep it across queries.
 
-1. To show progress during the initial scan in the upcoming release, pass `waitForScan: false` to `create()`. Read `getScanProgress()` between short `waitForScan()` calls. Results can be incomplete during the scan. Reserve `waitForIndexReady()` for operations that need content indexing to finish, such as saving an index layer.
+1. To show progress during the initial scan, pass `waitForScan: false` to `create()`. Read `getScanProgress()` between short `waitForScan()` calls. Results can be incomplete during the scan. Reserve `waitForIndexReady()` for operations that need content indexing to finish, such as saving an index layer.
 2. Await `waitForWatcher()` before making edits. Register `const id = await finder.watch(refresh)` to rerun the visible query when a batch arrives. Call `await finder.unwatch(id)` when the panel closes.
 3. Before each new query, call `finder.cancelSearches()`. Handle canceled promises and use a request counter to ignore late results. An active native call can finish after cancellation. For live grep, set `timeBudgetMs` and `enforceTimeBudget: true` to limit work.
 4. Call `await finder.close()` when the workspace closes. Use `dispose()` for immediate JS invalidation when cleanup cannot be awaited.
 
-See the [macOS example and benchmark](https://github.com/LegendApp/legend-spark/tree/v0.0.9/examples/fff) and [finder options](https://github.com/LegendApp/legend-spark/blob/v0.0.9/packages/fff/README.md) for Git status, persistent ranking, and query history.
+See the [macOS example and benchmark](https://github.com/LegendApp/legend-spark/tree/v0.0.10/examples/fff) and [finder options](https://github.com/LegendApp/legend-spark/blob/v0.0.10/packages/fff/README.md) for Git status, persistent ranking, and query history.

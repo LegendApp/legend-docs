@@ -17,10 +17,11 @@ The dry run lists dependency pins, file changes, and manual steps. Upgrade insta
 
 Read `node_modules/@legendapp/spark/skills/spark/UPGRADING.md` from the newly installed package for every version between the old and new releases. Complete `.spark/upgrade-notes.md`, then run your app's typecheck and tests. Rebuild custom development runtimes after native changes. If installation fails, fix the cause and retry; partial edits may remain.
 
-### Changes through 0.0.9
+### Changes through 0.0.10
 
 `spark upgrade` follows the installed channel. To move an npm app from a preview to stable, preserve its old `.spark/version`, run `npm install --save-exact @legendapp/spark@latest`, then run the upgrade and doctor commands above. Use `spark migrate --dry-run` and `spark migrate` to review and apply migrations at the installed version without upgrading.
 
+- **0.0.10** changes when [workspace search](/spark/fff) is ready on macOS. Rebuild your custom runtime. You can now search immediately after `await FileFinder.create({ basePath })`. Remove the extra scan wait for ordinary searches. To show progress or cancel during the scan, pass `waitForScan: false` to keep the 0.0.9 behavior.
 - **0.0.9** adds [workspace search](/spark/fff). Existing apps need no code changes. Restart Metro after upgrading to pick up the fix that skips Windows CLI probes on macOS.
 - **0.0.8** adds [printing and PDF export](/spark/printing), [display details](/spark/windows#display-details), and [file integrations](/spark/files#desktop-file-integration). Handle `E_READ_ONLY` and `E_NO_SPACE` in write error handlers that previously expected only `E_IO`. Check single-line input alignment and padding. Markdown apps should pin `react-native-enriched-markdown@1.2.0` and rebuild.
 - **0.0.5–0.0.7** move settings windows to [`/ui/settings`](/spark/ui#settings-windows). Convert page arrays to child components and install `@legendapp/list` 3.7.3 or newer.
