@@ -9,7 +9,9 @@ Spark 0.0.9 bundles the native fff engine. Import it in macOS code and run `npx 
 
 ## Search a folder
 
-Pass an absolute directory path. Each finder owns its index and watcher, so two workspaces can stay open independently. This one-off example closes the finder even if indexing times out.
+Pass an absolute directory path. Each finder owns its index and watcher, so two workspaces can stay open independently. In the upcoming release, `create()` waits for the initial filesystem scan and rejects if it takes longer than 120 seconds. Content indexing continues in the background. You can search as soon as the finder resolves.
+
+**Spark 0.0.9** returns the finder before the scan finishes. On that version, call `await finder.waitForScan(120_000)` once inside the `try` block and handle a `false` result as a timeout.
 
 ```ts
 import { FileFinder } from '@legendapp/spark/fff';
@@ -17,9 +19,6 @@ import { FileFinder } from '@legendapp/spark/fff';
 async function searchProject(basePath: string) {
   const finder = await FileFinder.create({ basePath });
   try {
-    if (!(await finder.waitForIndexReady(30_000))) {
-      throw new Error('Indexing timed out');
-    }
     const files = await finder.fileSearch('src/index', { pageSize: 20 });
     const matches = await finder.grep('*.ts export function', {
       mode: 'plain',
@@ -43,7 +42,7 @@ Grep paginates by file, so a page can contain more matches than requested. Pass 
 
 For an interactive panel, create the finder when the workspace opens and keep it across queries.
 
-1. Display `getScanProgress()` between short readiness waits. A long wait holds this finder's queue.
+1. To show progress during the initial scan in the upcoming release, pass `waitForScan: false` to `create()`. Read `getScanProgress()` between short `waitForScan()` calls. Results can be incomplete during the scan. Reserve `waitForIndexReady()` for operations that need content indexing to finish, such as saving an index layer.
 2. Await `waitForWatcher()` before making edits. Register `const id = await finder.watch(refresh)` to rerun the visible query when a batch arrives. Call `await finder.unwatch(id)` when the panel closes.
 3. Before each new query, call `finder.cancelSearches()`. Handle canceled promises and use a request counter to ignore late results. An active native call can finish after cancellation. For live grep, set `timeBudgetMs` and `enforceTimeBudget: true` to limit work.
 4. Call `await finder.close()` when the workspace closes. Use `dispose()` for immediate JS invalidation when cleanup cannot be awaited.
