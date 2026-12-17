@@ -8,9 +8,23 @@ title: Migrating
 
 Previously, copying and persisting data turned every string matching `YYYY-MM-DDTHH:mm:ss.sssZ` into a `Date`, which also changed CRUD inputs and `getPrevious()`. Now values are kept exactly. Use `transformStringifyDates` for fields you want as `Date`s. Previously persisted data still loads as before and is rewritten in the new format on its next save. See [Dates](../../sync/persist-sync#dates).
 
+Remove the prerelease ISO warning option from `configureLegendState`. Back up local data and metadata together before upgrading if you may need to roll back. Once a table or its metadata is saved, older readers can misinterpret tagged dates. Restore the backup before downgrading. Pending writes saved by next.0 or later are also incompatible with beta.48.
+
+### Empty AsyncStorage tables and defaults
+
+An empty AsyncStorage table now loads as `undefined`. Supply an initial value if your code needs an object before the first save. Saved collections merge into defaults, so start with an empty collection when every row can be deleted.
+
+### Observer order
+
+Observers of the same observable now run in registration order. Check any callbacks that relied on a later registration running first.
+
+### Persistence transforms
+
+Check that `persist.transform.save` preserves the path depth of nested edits. Returning a serialized string for the entire patch now raises a save error. See [Transform data](../../sync/persist-sync#transform-data).
+
 ### await sync() waits for its get
 
-`await syncState(obs$).sync()` now runs the get and resolves after it finishes, whether or not the observable is observed. Previously it could resolve before the get finished, and on an observable that nothing observed it could resolve at once without running the get. See [syncState](../../sync/persist-sync#syncstate).
+`await syncState(obs$).sync()` now runs the get and resolves after it finishes, whether or not the observable is observed. Previously it could resolve before the get finished, and on an observable that nothing observed it could resolve at once without running the get. A failed first get also settles the promise. Check `syncState(obs$).error.get()` or handle `onError` before treating the result as a successful load. After that failure, `isGetting` and `isLoaded` are both false. See [syncState](../../sync/persist-sync#syncstate).
 
 ### Supabase requires @supabase/supabase-js 2.56.0
 

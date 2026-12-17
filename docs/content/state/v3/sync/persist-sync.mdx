@@ -42,6 +42,8 @@ This page will show how you use the core [synced](#synced). The plugins are buil
 
 Legend-State has a persistence system built in, with plugins for web and React Native. When you initialize the persistence it immediately loads and merges the changes on top of the initial value. Then any changes you make after initialization will be saved to persistence.
 
+Keys missing from storage still have their initial values. For example, if you initialize a Map with a sample row, deleting that row and restarting can bring it back from the initializer. Start with an empty Map or object for user-deletable data. Seed sample rows once on first use, and persist a separate flag so an intentionally empty collection stays empty.
+
 You can sync/persist a whole observable or any child, and there are two ways to persist observables: `synced` in the observable constructor or `syncObservable` later.
 
 In this first example we create an observable with initial data and then use `syncObservable` to persist it.
@@ -516,6 +518,10 @@ function Component() {
 
 It's very common to need to transform data into and out of your persistence or remote server. There is an option on `synced` to transform the remote data and an option within the `persist` option to transform to/from persistence.
 
+A nested edit can pass a partial value to `persist.transform.save`. For example, editing `profile.name` passes `{ profile: { name: 'Jay' } }`. You can rename keys or serialize the field value, but return a single path of the same depth, such as `{ profile: { display_name: 'Jay' } }`.
+
+Serializing the entire patch to a string loses the path. Legend-State rejects that save, preserves the stored data, and reports the error through `syncState(obs$).error` and `onError`. For whole-object serialization, use a storage plugin that has access to the complete value.
+
 Legend-State includes helpers for easily stringifying data or you can create your own custom transformers.
 - `transformStringifyKeys`: JSON stringify/parse the data at the given keys, for when your backend stores objects as strings
 - `transformStringifyDates`: Transform dates to ISO string, with either the given keys or automatically scanning the object for dates
@@ -612,14 +618,6 @@ const profile$ = observable(synced({
 **Upgrading**: Data saved by earlier versions has no format version, so it still loads with the old behavior, where every ISO date string becomes a `Date`. It's rewritten in the new format the next time that table or its metadata is saved, so nothing needs to be migrated by hand. Earlier versions can't read the new format correctly, so downgrading after a save is not supported.
 
 **Custom JSON functions**: A custom `jsonReviver` now also receives ISO date strings, so it can convert them itself if you want the old behavior for specific keys. A custom `jsonReplacer` is not called for `Date` values, because they are tagged first.
-
-**Development warning**: During the 3.0 prereleases, development builds log a warning once per field name where an ISO string would previously have become a `Date`. Silence it with:
-
-```ts
-import { configureLegendState } from "@legendapp/state/config/configureLegendState"
-
-configureLegendState({ warnOnDateStrings: false })
-```
 
 ## Persist plugins
 

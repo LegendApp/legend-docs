@@ -295,6 +295,23 @@ configureSyncedSupabase({
 })
 ```
 
+### Keep timestamp keys when transforming rows
+
+The incremental query reads the server's updated timestamp. To decide whether an edit creates or updates a row, CRUD checks the previous local row for the configured creation timestamp, or the updated timestamp if you omit `fieldCreatedAt`. Keep these keys when renaming application fields. Migrate cached rows that already use different timestamp names before allowing offline edits.
+
+```ts
+observable(syncedSupabase({
+    supabase, collection: 'jobs', as: 'Map', initial: new Map(),
+    persist: { name: 'jobs', plugin: persistPlugin, retrySync: true },
+    changesSince: 'last-sync', fieldCreatedAt: 'created_at',
+    fieldUpdatedAt: 'updated_at', fieldDeleted: 'deleted', generateId,
+    transform: {
+        load: ({ job_name, ...row }) => ({ ...row, jobName: job_name }),
+        save: ({ jobName, ...row }) => ({ ...row, job_name: jobName }),
+    },
+}))
+```
+
 ## Soft deletes
 
 The delete parameter does not need to be an actual `delete` action in Supabase. You could also implement it as a soft delete if you prefer, just setting a `deleted` field to true. To do that you can provide `fieldDeleted` matching the field name in your table.
