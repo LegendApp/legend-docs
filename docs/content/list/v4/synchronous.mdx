@@ -9,14 +9,21 @@ Try it on a **vertical, single-column list** on iOS, Android or macOS. You'll ne
 
 ## Install the preview
 
-For regular scrolling, install just `@legendapp/list@next`. For synchronous scrolling, install the matching native adapter too. The packages have separate version numbers. This command looks up the adapter version required by the preview in Bash or Zsh.
+Install Legend List and its matching adapter together. Choose the command for your preview.
+
+**4.0.0-next.7** (release candidate, once published)
 
 ```sh
-adapter=$(npm view @legendapp/list@next peerDependencies.@legendapp/list-synchronous-scroll)
-npm install @legendapp/list@next "@legendapp/list-synchronous-scroll@$adapter"
+npm install @legendapp/list@4.0.0-next.7 @legendapp/list-synchronous-scroll@0.2.0
 ```
 
-If you're staying on a specific preview, replace `@next` in both lines with that exact version. Rebuild the native app after installing or upgrading the adapter. For Expo, use a development build that includes the adapter. Expo Go doesn't include it.
+**4.0.0-next.6**
+
+```sh
+npm install @legendapp/list@4.0.0-next.6 @legendapp/list-synchronous-scroll@0.1.0
+```
+
+Complete the platform setup below and rebuild your app. For Expo, use a development build. Expo Go doesn't include the adapter.
 
 ### iOS and macOS
 
@@ -24,21 +31,15 @@ Install pods in your app's native project, then rebuild. For example, from an iO
 
 ### Android
 
-In `MainApplication.kt`, add this import.
-
-```kotlin
-import dev.legendapp.synchronousscroll.SynchronousScrollPackage
-```
-
-Register the package **first** in your existing `getPackages()` list, before React Native's default scroll manager. Keep any other packages you already register.
+The library autolinks, but React Native uses the first package that provides its scroll manager. In `MainApplication.kt`, add one line at the start of the existing package list. Keep your other packages in place.
 
 ```kotlin
 PackageList(this).packages.apply {
-    add(0, SynchronousScrollPackage())
+    add(0, dev.legendapp.synchronousscroll.SynchronousScrollPackage())
 }
 ```
 
-Remove any previous autolinking override for the adapter in `react-native.config.js`, then rebuild the app. Autolinking alone leaves the Android package disabled.
+Rebuild the app. If you regenerate the Android project with Expo Prebuild, reapply this change after regeneration. If you previously disabled autolinking for the adapter in `react-native.config.js`, remove that override.
 
 ## Enable it on one list
 
