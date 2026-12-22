@@ -5,6 +5,14 @@ description: Build virtualized lists for React Native and React DOM with sparse 
 
 Legend List renders a window of rows around the viewport. In v4, it also works out the layout of distant rows on demand. A chat can open at its newest messages without first measuring its entire history.
 
+<Callout title="Try synchronous scrolling on React Native">
+Fling through a long chat and you may see blank space before the next messages appear. With synchronous scrolling, the native scroll view can wait for those rows to mount. Try it on one vertical, single-column list with your existing data.
+
+**[Set up synchronous scrolling →](../synchronous)**
+
+This experimental feature requires a native adapter and a rebuild.
+</Callout>
+
 ## Try the preview
 
 ```sh
@@ -25,10 +33,6 @@ Keep passing your array as `data`. The list estimates the space occupied by rows
 ### Data sources
 
 If your rows already live in indexed storage, pass a `dataSource` to read them by index. For example, a document viewer can jump to line 500,000 without first building an array of half a million strings. [Build a data source](../data-source) and tell the list which rows changed.
-
-### Synchronous scrolling
-
-If you see gaps during fast flings on native, [install the optional synchronous scrolling adapter](../synchronous). It lets the scroll view wait for missing rows before exposing them. You can try it on one list at a time with either arrays or data sources.
 
 ## Build your list
 
