@@ -1,0 +1,71 @@
+---
+title: Synchronous scrolling
+description: Try the experimental native scrolling adapter in the Legend List v4 preview.
+---
+
+During a fast fling, the scroll view can reach the next screen before React has mounted its rows. With synchronous scrolling, the native scroll view can pause at the edge of the mounted rows until the next ones are ready. This reduces blank space, though expensive rows can slow a fling. Images can still take time to load.
+
+Try it on a **vertical, single-column list** on iOS, Android or macOS. You'll need React 19+, React Native 0.81.5+ and the New Architecture (Fabric). Web and Windows use regular scrolling.
+
+## Install the preview
+
+For regular scrolling, install just `@legendapp/list@next`. For synchronous scrolling, install the matching native adapter too. The packages have separate version numbers. This command looks up the adapter version required by the preview in Bash or Zsh.
+
+```sh
+adapter=$(npm view @legendapp/list@next peerDependencies.@legendapp/list-synchronous-scroll)
+npm install @legendapp/list@next "@legendapp/list-synchronous-scroll@$adapter"
+```
+
+If you're staying on a specific preview, replace `@next` in both lines with that exact version. Rebuild the native app after installing or upgrading the adapter. For Expo, use a development build that includes the adapter. Expo Go doesn't include it.
+
+### iOS and macOS
+
+Install pods in your app's native project, then rebuild. For example, from an iOS app's root directory, run `npx pod-install` and rebuild the app.
+
+### Android
+
+In `MainApplication.kt`, add this import.
+
+```kotlin
+import dev.legendapp.synchronousscroll.SynchronousScrollPackage
+```
+
+Register the package **first** in your existing `getPackages()` list, before React Native's default scroll manager. Keep any other packages you already register.
+
+```kotlin
+PackageList(this).packages.apply {
+    add(0, SynchronousScrollPackage())
+}
+```
+
+Remove any previous autolinking override for the adapter in `react-native.config.js`, then rebuild the app. Autolinking alone leaves the Android package disabled.
+
+## Enable it on one list
+
+Pass `synchronous={synchronousScroll}` on the first render. You can keep your existing array. Neither `dataSource` nor recycling is required.
+
+```tsx
+import { LegendList } from "@legendapp/list/react-native";
+import { synchronousScroll } from "@legendapp/list-synchronous-scroll";
+import { Text } from "react-native";
+
+type Message = { id: string; text: string };
+
+export function Chat({ messages }: { messages: Message[] }) {
+    return (
+        <LegendList
+            data={messages}
+            keyExtractor={message => message.id}
+            renderItem={({ item }) => <Text>{item.text}</Text>}
+            initialScrollAtEnd
+            synchronous={synchronousScroll}
+        />
+    );
+}
+```
+
+## Check the difference
+
+Fling toward older messages and watch the top edge of the screen. Remove the `synchronous` prop, remount the list and repeat with the same messages. Compare both blank space and how smoothly the fling slows down. Android selects its scroll view at mount time.
+
+If you still see gaps, check that the installed app includes the matching native adapter. Legend List falls back to regular scrolling when the native controller is unavailable. If you use a custom scroll component, forward both the scroll ref and children. On Android, try without paging, snap offsets or clipped subviews, which can disable synchronous scrolling.

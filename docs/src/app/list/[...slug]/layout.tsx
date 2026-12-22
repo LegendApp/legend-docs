@@ -9,8 +9,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             title="Legend List"
             libraryBase="list"
             versions={{
-                stableVersion: 2,
-                betaVersion: 3,
+                stableVersion: 3,
             }}
         >
             {children}

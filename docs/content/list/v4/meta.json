@@ -1,0 +1,6 @@
+{
+    "title": "Version 4",
+    "description": "Preview version",
+    "root": true,
+    "pages": ["synchronous"]
+}
