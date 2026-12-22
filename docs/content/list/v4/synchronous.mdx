@@ -13,13 +13,32 @@ Try it on a **vertical, single-column list** on iOS, Android or macOS. You'll ne
 npm install @legendapp/list@next @legendapp/list-synchronous-scroll@next
 ```
 
-Complete the platform setup below and rebuild your app. For Expo, use a development build. Expo Go doesn't include the adapter.
+Complete the platform setup below and rebuild your app.
+
+### Android with Expo Prebuild
+
+Add the adapter to `expo.plugins` in `app.json`. Keep any plugins you already use.
+
+```json
+{
+    "expo": {
+        "plugins": ["@legendapp/list-synchronous-scroll"]
+    }
+}
+```
+
+The plugin registers the Android scroll manager during prebuild. You can skip the manual Android setup.
+
+- **Local builds** — Run `npx expo prebuild --platform android`, then `npx expo run:android`.
+- **EAS Build** — If EAS generates your native project, start a new development build.
+
+Expo Go does not include the adapter.
 
 ### iOS and macOS
 
 Install pods in your app's native project, then rebuild. For example, from an iOS app's root directory, run `npx pod-install` and rebuild the app.
 
-### Android
+### Android without Expo Prebuild
 
 The library autolinks, but React Native uses the first package that provides its scroll manager. In `MainApplication.kt`, add one line at the start of the existing package list. Keep your other packages in place.
 
@@ -29,7 +48,7 @@ PackageList(this).packages.apply {
 }
 ```
 
-Rebuild the app. If you regenerate the Android project with Expo Prebuild, reapply this change after regeneration. If you previously disabled autolinking for the adapter in `react-native.config.js`, remove that override.
+Rebuild the app. If you previously disabled autolinking for the adapter in `react-native.config.js`, remove that override.
 
 ## Enable it on one list
 
