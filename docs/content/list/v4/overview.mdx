@@ -1,0 +1,35 @@
+---
+title: Legend List v4 preview
+description: Build virtualized lists for React Native and React DOM with sparse layout, indexed data sources and optional synchronous scrolling.
+---
+
+Legend List renders a window of rows around the viewport. In v4, it also works out the layout of distant rows on demand. A chat can open at its newest messages without first measuring its entire history.
+
+## Try the preview
+
+```sh
+npm install @legendapp/list@next
+```
+
+Use React 18 or later. On React Native, enable the New Architecture (Fabric). If you already use v3, start with the [migration checklist](../migration). The [stable v3 docs](/list/v3/overview) remain available.
+
+- [React Native quick start](../react-native/getting-started) shows how to render an array with `@legendapp/list/react-native`.
+- [Web quick start](../react/getting-started) covers container and window scrolling with `@legendapp/list/react`.
+
+## What's new in v4?
+
+### Sparse layout
+
+Keep passing your array as `data`. The list estimates the space occupied by rows it hasn't visited yet, which can reduce startup work on long lists. As rows render, their measured sizes replace estimates. [Learn how estimates affect jumps and scroll position](../sparse-layout).
+
+### Data sources
+
+If your rows already live in indexed storage, pass a `dataSource` to read them by index. For example, a document viewer can jump to line 500,000 without first building an array of half a million strings. [Build a data source](../data-source) and tell the list which rows changed.
+
+### Synchronous scrolling
+
+If you see gaps during fast flings on native, [install the optional synchronous scrolling adapter](../synchronous). It lets the scroll view wait for missing rows before exposing them. You can try it on one list at a time with either arrays or data sources.
+
+## Build your list
+
+Start with the [guides](../guides) for chat, scrolling and layout patterns. See [Keyboard & Animated](../react-native/keyboard-and-animated) for native integrations, [performance](../performance) for rendering and recycling advice, and the [API reference](../api) for props, hooks and ref methods.

@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { LIST_EXAMPLE_GROUPS } from './exampleDocsData';
 
-export function LegendListCuratedExamplesIndex() {
+export function LegendListCuratedExamplesIndex({ version = 'v3' }: { version?: 'v3' | 'v4' }) {
     return (
         <div className="not-prose mt-8 space-y-10">
             {LIST_EXAMPLE_GROUPS.map(({ examples, group }) => (
@@ -14,7 +14,7 @@ export function LegendListCuratedExamplesIndex() {
                         {examples.map((example) => (
                             <Link
                                 className="rounded-2xl border border-fd-border bg-fd-card p-5 no-underline transition hover:-translate-y-0.5 hover:bg-fd-accent/40"
-                                href={`/list/v3/react/examples/${example.slug}`}
+                                href={`/list/${version}/react/examples/${example.slug}`}
                                 key={example.slug}
                             >
                                 <div className="text-lg font-bold text-fd-foreground">{example.title}</div>

@@ -1,0 +1,76 @@
+---
+title: Sparse layout
+description: Understand how Legend List estimates distant positions, measures rows and handles index jumps.
+---
+
+Imagine opening a chat at message 100,000. The list needs a position for the last screen before it knows the height of every earlier message. It can estimate the space those messages occupy and start with the rows near the end. This is the default for arrays and [data sources](../data-source). There is no flag to enable.
+
+## Choose a size hint
+
+For dynamic rows, pass a typical size along the scroll axis. The initial default is 100. Include the row's own padding in your estimate. The list measures rendered rows and corrects the layout as it learns more.
+
+```tsx
+<LegendList
+    data={messages}
+    keyExtractor={message => message.id}
+    renderItem={({ item }) => <MessageRow message={item} />}
+    estimatedItemSize={72}
+    initialScrollAtEnd
+    maintainVisibleContentPosition={{ data: true }}
+/>
+```
+
+For a directory where every row is exactly 48 units tall, set both `estimatedItemSize={48}` and `getFixedItemSize={() => 48}`. If names can wrap, omit the fixed size and allow measurement.
+
+## Save a reading position
+
+For variable-height rows, store a stable key and the row's viewport offset. A raw scroll offset may point at a different row after more measurements arrive. Use [anchorVisibleContent](../api#anchorvisiblecontent) to capture the current anchor and [scrollToKey](../api#scrolltokey) to return to a row.
+
+## Sparse state queries
+
+`getState()` exposes the current layout. Read it again after a data or layout
+change. For example, `indexByKey(id)` can return `9999` while `sizeAtIndex(9999)`
+still returns `undefined`.
+
+| Query | Result and cost |
+| --- | --- |
+| `indexByKey(key)` | Finds an existing key even outside the rendered range. Returns `undefined` when missing. A cache miss can scan the entire array or source. Supply `getIndex` on large data sources for fast reverse lookup. |
+| `positionByKey(key)` | Uses the same lookup, then returns the current layout position. A missing key returns `undefined`. |
+| `positionAtIndex(index)` | Returns the current position for an in-range index. Both position queries include estimates for unresolved rows. |
+| `sizeAtIndex(index)` | Returns the known fixed or measured size, or `undefined` until it is known. Querying it does not invoke `getFixedItemSize`. |
+| `sizes` | A map of known sizes by key. Reading it for the first time builds a key index over known sizes. Prefer `sizeAtIndex` for one row. |
+| `data` | The supplied array in array mode, or `[]` with a data source. Read source items through the source handle. |
+
+`scrollToKey` looks up the key on the next list commit. If it is missing then,
+the promise resolves without scrolling. If a row will arrive on a later page,
+request the jump after that page has been added. Awaiting the promise alone
+does not tell you whether the key existed.
+
+## Approximate distant layout
+
+v4 calls `getFixedItemSize` on demand. Keep sizing, key and item-type callbacks
+pure. Do not rely on a call for every item or on a particular call order.
+
+- **Initial position.** With fixed sizes, an array list can sample up to 20
+  leading items and prepare the window around `initialScrollIndex` or
+  `initialScrollAtEnd`. It can skip most of the intervening rows. Zero-height
+  rows do not fill a viewport, so a long run of them can still require a full scan.
+- **Imperative index jumps.** For arrays with `getFixedItemSize`,
+  `scrollToIndex` resolves the fixed sizes through the target. The first distant
+  jump can call your sizing function for every unresolved item up to that
+  index. This includes SectionList index navigation. A row whose callback
+  returns `undefined` still needs measurement. Data-source jumps prepare the
+  destination without resolving all earlier fixed sizes.
+- **End jumps.** `scrollToEnd` and end following account for the tallest cell in
+  the last row, trailing padding and the footer. A positive `viewOffset` stops
+  that far short of the end. The destination can move as rows measure.
+
+Choose a representative `estimatedItemSize`. For uniform fixed rows, use the
+actual size. Unknown rows generally share a list-wide estimate. The list can
+refine it from samples. `getAverageItemSizes()` reports measured averages by
+type. A data source can use these as local hints when filling rows, but they
+do not determine every unknown row's size.
+
+As more sizes become known, `contentLength`, the scroll indicator, offsets in
+`onScroll` and positions used for snapping can change. Pass a new
+`snapToIndices` array when its contents or order change.

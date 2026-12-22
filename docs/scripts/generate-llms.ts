@@ -7,7 +7,7 @@ import { load } from 'cheerio';
 import { convertPage } from './markdown-export';
 import { ROOT, documentationProjects as packages, documentationRoutes } from './documentation-routes';
 import { getDocumentationRedirect } from '../src/lib/getDocsPath';
-import { canonicalPath } from '../src/lib/documentation';
+import { canonicalPath, documentContext } from '../src/lib/documentation';
 
 export const OUTPUT = path.join(ROOT, 'dist');
 export const BASE_URL = process.env.LLMS_BASE_URL ?? 'https://legend.so';
@@ -73,8 +73,10 @@ export async function generate() {
         if (availability) rootIndex.push(`- [Availability and release status](${availability.markdownUrl})`, '');
         for (const version of versions) {
             const versionPages = projectPages.filter((page) => page.version === version);
-            const label = version ? `${version} — ${version === currentVersion ? 'current documentation' : 'archived documentation'}` : 'current documentation';
             const prefix = [project.slug, version].filter(Boolean).join('/');
+            const { archived, preview } = documentContext(`/${prefix}/`);
+            const status = preview ? 'preview' : archived ? 'archived' : 'current';
+            const label = version ? `${version} — ${status} documentation` : 'current documentation';
             const index = [`# ${project.name}${version ? ` ${version}` : ''}`, '', `> ${project.description}`, '', `Documentation: ${label}.`, ''];
             if (project.status) index.push(`Status: ${project.status}.`, '');
             index.push('## Pages', '', ...versionPages.map((page) => `- [${page.title}](${page.markdownUrl})${page.description ? `: ${page.description}` : ''}`), '');

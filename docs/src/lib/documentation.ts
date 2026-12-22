@@ -13,7 +13,9 @@ export function documentContext(url: string) {
     const project = getProject(parts[0]);
     const version = project?.category === 'library' ? parts[1] : undefined;
     const currentVersion = project?.currentDocs?.split('/')[2];
-    return { project, version, currentVersion, archived: Boolean(version && version !== currentVersion), landing: parts.length === 1 };
+    const preview = Boolean(version && currentVersion && Number(version.slice(1)) > Number(currentVersion.slice(1)));
+    const archived = Boolean(version && version !== currentVersion && !preview);
+    return { project, version, currentVersion, archived, preview, landing: parts.length === 1 };
 }
 
 export function markdownPath(url: string) {

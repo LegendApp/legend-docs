@@ -1,5 +1,5 @@
 import { getVersionTabUrls } from '@/lib/getVersionTabUrls';
-import { TbHexagonNumber1Filled, TbHexagonNumber2Filled, TbHexagonNumber3Filled } from 'react-icons/tb';
+import { TbHexagonNumber1Filled, TbHexagonNumber2Filled, TbHexagonNumber3Filled, TbHexagonNumber4Filled } from 'react-icons/tb';
 import { createElement, type ReactNode } from 'react';
 
 type PageTreeLike = {
@@ -29,6 +29,7 @@ const versionIconByNumber: Record<number, () => ReactNode> = {
     1: () => createElement(TbHexagonNumber1Filled, { size: 20 }),
     2: () => createElement(TbHexagonNumber2Filled, { size: 20 }),
     3: () => createElement(TbHexagonNumber3Filled, { size: 20 }),
+    4: () => createElement(TbHexagonNumber4Filled, { size: 20 }),
 };
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;

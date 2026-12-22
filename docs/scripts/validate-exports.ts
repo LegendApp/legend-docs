@@ -36,7 +36,7 @@ export async function validateExports() {
         assert(article?.headline === page.title && new URL(article.url).pathname === new URL(url).pathname, `${route}: structured data differs from page`);
         assert(graphs.some((item) => item['@type'] === 'BreadcrumbList'), `${route}: missing breadcrumbs`);
 
-        if (route.startsWith('list/v3/react/examples/')) {
+        if (route.startsWith('list/v3/react/examples/') || route.startsWith('list/v4/react/examples/')) {
             const slug = route.split('/').at(-1)! as keyof typeof LIST_EXAMPLE_DOCS_BY_SLUG;
             const example = LIST_EXAMPLE_DOCS_BY_SLUG[slug];
             if (example) {

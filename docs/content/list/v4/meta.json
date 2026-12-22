@@ -2,5 +2,16 @@
     "title": "Version 4",
     "description": "Preview version",
     "root": true,
-    "pages": ["synchronous"]
+    "pages": [
+        "overview",
+        "migration",
+        "react-native",
+        "react",
+        "synchronous",
+        "sparse-layout",
+        "data-source",
+        "api",
+        "guides",
+        "performance"
+    ]
 }

@@ -2,6 +2,9 @@ import { expect, test } from 'bun:test';
 import { documentationSchema, documentContext, documentationMetadata, serializeStructuredData } from './documentation';
 
 test('separates current and archived documentation without implying npm stability', () => {
+    expect(documentContext('/list/v4/overview/')).toMatchObject({ preview: true, archived: false });
+    expect(documentContext('/list/v3/overview/')).toMatchObject({ preview: false, archived: false });
+    expect(documentContext('/list/v2/getting-started/')).toMatchObject({ preview: false, archived: true });
     expect(documentContext('/state/v2/usage/observable/').archived).toBe(true);
     expect(documentContext('/state/v3/usage/observable/').archived).toBe(false);
     expect(documentContext('/spark/getting-started/').project?.status).toContain('Experimental');

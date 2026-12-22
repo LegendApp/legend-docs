@@ -1,0 +1,95 @@
+---
+title: Getting Started (React Native)
+---
+
+Use React 18 or later and the New Architecture (Fabric). [Try synchronous scrolling](/list/v4/synchronous) to reduce blank space during fast flings.
+
+## Install
+
+```npm
+npm install @legendapp/list@next
+```
+
+## Usage
+
+Start with your existing array and a stable key for each row. For indexed storage, see [data sources](../../data-source).
+
+### Quick Start
+
+```jsx
+import { Text } from "react-native";
+import { LegendList } from "@legendapp/list/react-native";
+
+const items = [
+  { id: "1", title: "Item 1" },
+  { id: "2", title: "Item 2" },
+  { id: "3", title: "Item 3" },
+];
+
+export function MyList() {
+  return (
+    <LegendList
+      data={items}
+      renderItem={({ item }) => <Text>{item.title}</Text>}
+      keyExtractor={(item) => item.id}
+      recycleItems
+    />
+  );
+}
+```
+
+### Switch from FlashList
+
+If you're coming from FlashList, in most cases you can just rename the component and it will work as expected. Legend List does not [recycle items](../../api#recycleitems) by default, so to match FlashList's behavior you can enable `recycleItems`.
+
+```diff
+return (
+-  <FlashList
++  <LegendList
+      data={items}
+      renderItem={({ item }) => <Text>{item.title}</Text>}
++     recycleItems
+  />
+)
+```
+
+### Switch from FlatList
+
+Enable `recycleItems` if your rows can safely reuse component state.
+
+```diff
+return (
+-  <FlatList
++  <LegendList
+      data={items}
+      renderItem={({ item }) => <Text>{item.title}</Text>}
++     recycleItems
+  />
+)
+```
+
+See [API Reference](../../api) for all properties of LegendList.
+
+## Supported Platforms
+
+- Android
+- iOS
+- React Native MacOS
+- React Native Windows
+- TV platforms
+
+The core list uses JavaScript. The optional synchronous adapter requires native setup and supports iOS, Android and macOS.
+
+## Community
+
+Join us on [Discord](https://discord.gg/5CBaNtADNX) or [Github](https://github.com/LegendApp/legend-list) to get involved with the Legend community.
+
+Follow Jay on [Twitter](https://twitter.com/jmeistrich) for updates or send a message if you need help.
+
+## Contributing
+
+We welcome contributions! Please read our [Contributing Guide](https://github.com/LegendApp/legend-list) on Github. And we welcome documentation PRs in our [documentation repo](https://github.com/LegendApp/legend-docs).
+
+## Legend Kit
+
+Legend Kit is our early but growing collection of high performance headless components, general purpose observables, transformer computeds, React hooks that don't re-render, and observable tools for popular frameworks. [Check out Legend Kit](https://www.legendapp.com/kit) to learn more.
