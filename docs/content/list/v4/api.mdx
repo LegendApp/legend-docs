@@ -550,7 +550,7 @@ React Native note: when either `size` or `data` stabilization is enabled, Legend
 numColumns?: number;
 ```
 
-Multiple columns will zig-zag like a flexWrap layout. Rows will take the maximum height of their columns, so items should all be the same height - masonry layouts are not supported.
+`LegendList` fills each row in order. The tallest item sets the row height, so shorter items leave space below them. For independently stacked columns, see the upcoming [MasonryList](../masonry) component.
 
 ### onEndReached
 
