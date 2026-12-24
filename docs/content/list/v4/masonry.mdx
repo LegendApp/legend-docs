@@ -3,13 +3,11 @@ title: Masonry
 description: Build a responsive photo feed with variable-height cards in React Native and React DOM.
 ---
 
-<Callout title="Upcoming in v4">
-The examples below require a build with the masonry exports. The published `4.0.0-next.8` preview doesn't include them.
-</Callout>
-
 Use `MasonryList` when cards have different heights and you want to fill the space below each one. If two photos are 200 and 120 pixels tall, the third starts below the shorter photo. With [LegendList and numColumns](../api#numcolumns), it starts a new row below the taller photo.
 
 Masonry uses two equal-width columns by default. Import it from the entry point for your platform so apps that only use `LegendList` can leave the masonry layout out of their bundle.
+
+Check that your installed version of `@legendapp/list` exports `./masonry` for React Native or `./masonry-react` for React DOM. The npm package for `4.0.0-next.9` omits both entry points.
 
 ## React Native
 
