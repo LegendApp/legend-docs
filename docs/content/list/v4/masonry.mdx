@@ -1,0 +1,112 @@
+---
+title: Masonry
+description: Build a responsive photo feed with variable-height cards in React Native and React DOM.
+---
+
+<Callout title="Upcoming in v4">
+The examples below require a build with the masonry exports. The published `4.0.0-next.8` preview doesn't include them.
+</Callout>
+
+Use `MasonryList` when cards have different heights and you want to fill the space below each one. If two photos are 200 and 120 pixels tall, the third starts below the shorter photo. With [LegendList and numColumns](../api#numcolumns), it starts a new row below the taller photo.
+
+Masonry uses two equal-width columns by default. Import it from the entry point for your platform so apps that only use `LegendList` can leave the masonry layout out of their bundle.
+
+## React Native
+
+Give the list a parent with a bounded height. If you know each photo's original dimensions, use its aspect ratio to reserve space while the image loads. The list measures the whole card, including the caption.
+
+```tsx
+import { MasonryList } from "@legendapp/list/masonry";
+import { Image, Text, View, useWindowDimensions } from "react-native";
+
+type Photo = {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  caption: string;
+};
+
+export function PhotoFeed({ photos }: { photos: Photo[] }) {
+  const { width } = useWindowDimensions();
+
+  return (
+    <MasonryList
+      data={photos}
+      keyExtractor={(photo) => photo.id}
+      numColumns={width >= 768 ? 3 : 2}
+      columnWrapperStyle={{ gap: 8 }}
+      estimatedItemSize={240}
+      maintainVisibleContentPosition
+      renderItem={({ item }) => (
+        <View>
+          <Image
+            source={{ uri: item.url }}
+            style={{ width: "100%", aspectRatio: item.width / item.height }}
+          />
+          <Text>{item.caption}</Text>
+        </View>
+      )}
+    />
+  );
+}
+```
+
+## React DOM
+
+Use the same `Photo` type as above. This example measures the feed's container so opening a sidebar can change the column count even when the window stays the same size.
+
+```tsx
+import { MasonryList } from "@legendapp/list/masonry-react";
+import { useEffect, useRef, useState } from "react";
+
+export function PhotoFeed({ photos }: { photos: Photo[] }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState(2);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      setColumns(width >= 960 ? 4 : width >= 640 ? 3 : 2);
+    });
+    observer.observe(container.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={container} style={{ height: "80vh" }}>
+      <MasonryList
+        data={photos}
+        keyExtractor={(photo) => photo.id}
+        numColumns={columns}
+        columnWrapperStyle={{ gap: 8 }}
+        estimatedItemSize={240}
+        maintainVisibleContentPosition
+        renderItem={({ item }) => (
+          <img
+            src={item.url}
+            alt={item.caption}
+            width={item.width}
+            height={item.height}
+            style={{ display: "block", width: "100%", height: "auto" }}
+          />
+        )}
+      />
+    </div>
+  );
+}
+```
+
+Update `numColumns` on the mounted list. Changing the list's React `key` would remount it and lose the scroll position. Use stable item IDs and [maintainVisibleContentPosition](../api#maintainvisiblecontentposition) to keep a visible card in view as the layout changes.
+
+## How cards are placed
+
+Each new card goes in the shortest column based on measured or estimated heights. A card can move to another column when first measured. Later height changes move the cards below it within the same column. Stable keys help preserve placement when you prepend or append items.
+
+- Set `estimatedItemSize` to a typical **card height** at the current column width. Include captions and padding.
+- Use [getFixedItemSize](../api#getfixeditemsize) only when you know the exact rendered height. Recalculate it when the column width changes.
+- Each column uses [sparse layout](../sparse-layout). A jump to a distant item can settle as measurements replace estimates.
+
+## Supported layouts
+
+Use a vertical list with a `data` array and `renderItem`. Set `columnWrapperStyle.gap` for spacing between cards. Masonry doesn't support `ItemSeparatorComponent`, column spans, sticky headers, horizontal scrolling, `anchoredEndSpace` or [synchronous scrolling](../synchronous).
