@@ -74,6 +74,7 @@ export function PhotoFeed({ photos }: { photos: Photo[] }) {
   return (
     <div ref={container} style={{ height: "80vh" }}>
       <MasonryList
+        style={{ height: "100%" }}
         data={photos}
         keyExtractor={(photo) => photo.id}
         numColumns={columns}
