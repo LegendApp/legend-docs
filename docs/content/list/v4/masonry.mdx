@@ -7,7 +7,13 @@ Use `MasonryList` when cards have different heights and you want to fill the spa
 
 Masonry uses two equal-width columns by default. Import it from the entry point for your platform so apps that only use `LegendList` can leave the masonry layout out of their bundle.
 
-Check that your installed version of `@legendapp/list` exports `./masonry` for React Native or `./masonry-react` for React DOM. The npm package for `4.0.0-next.9` omits both entry points.
+## Install
+
+Both masonry entry points are available starting in `4.0.0-next.10`. Run this command to install the v4 preview.
+
+```sh
+npm install @legendapp/list@next
+```
 
 ## React Native
 
@@ -52,7 +58,9 @@ export function PhotoFeed({ photos }: { photos: Photo[] }) {
 
 ## React DOM
 
-Use the same `Photo` type as above. This example measures the feed's container so opening a sidebar can change the column count even when the window stays the same size.
+Use the same `Photo` type as above. Give the container a height and set `style={{ height: "100%" }}` on the list so it fills the container.
+
+This example measures the feed's container so opening a sidebar can change the column count even when the window stays the same size.
 
 ```tsx
 import { MasonryList } from "@legendapp/list/masonry-react";
@@ -74,6 +82,7 @@ export function PhotoFeed({ photos }: { photos: Photo[] }) {
   return (
     <div ref={container} style={{ height: "80vh" }}>
       <MasonryList
+        style={{ height: "100%" }}
         data={photos}
         keyExtractor={(photo) => photo.id}
         numColumns={columns}
