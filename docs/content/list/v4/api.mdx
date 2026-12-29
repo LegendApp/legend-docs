@@ -114,6 +114,20 @@ This will reuse the component rendered by your `renderItem` function. This can b
 
 Measure the impact on your own rows. Use [useRecyclingState](#userecyclingstate) for state that should reset on reassignment.
 
+### clipItemOverflow
+
+React Native only.
+
+```ts
+clipItemOverflow?: boolean | ((item: ItemT, index: number) => boolean); // default: false
+```
+
+We recommend enabling `clipItemOverflow` when every row fits within its bounds. It clips each item and its separator to the item container. Leave it off if shadows, badges or animations extend beyond the row.
+
+For mixed lists, return `true` only for items you want to clip. Sticky headers and custom position wrappers control their own overflow.
+
+See [Clip item overflow](../performance#clip-item-overflow) for an example.
+
 <br />
 
 ## Optional Props

@@ -32,6 +32,20 @@ So there are some tradeoffs with recycling:
 - 👎 If you have simple items with complex state then it may be more trouble than it's worth
 - 👍 If you have heavy items with complex state then working around the state recycling may be worth it for the performance gains
 
+### Clip item overflow
+
+On React Native, try [`clipItemOverflow`](../api#clipitemoverflow) to limit drawing outside each row. It defaults to `false`. If all your content fits inside its rows, set it to `true`. If some cards have shadows that extend past their edges, clip just the other rows:
+
+```tsx
+<LegendList
+  data={items}
+  renderItem={renderItem}
+  clipItemOverflow={(item) => !item.hasShadow}
+/>
+```
+
+Compare fast scrolling in a release build with clipping on and off. Check that badges, shadows and swipe animations still appear in full.
+
 ### Avoid `extraData`
 
 ```ts
