@@ -27,12 +27,12 @@ Try this counter on the web. Click the button to update the text and its color.
 
 ```tsx
 import { Reactive } from "@legendapp/reactive/react"
-import { computed, useSignal } from "@legendapp/reactive/signals"
+import { useComputed, useSignal } from "@legendapp/reactive/signals"
 
 export function Counter() {
     const count = useSignal(0)
-    const label = computed(count, n => n === 1 ? "1 click" : n + " clicks")
-    const color = computed(count, n => n % 2 ? "royalblue" : "seagreen")
+    const label = useComputed(count, n => n === 1 ? "1 click" : n + " clicks")
+    const color = useComputed(count, n => n % 2 ? "royalblue" : "seagreen")
 
     return (
         <Reactive.button style={{ color }} onClick={() => count.set(count.get() + 1)}>
@@ -53,31 +53,25 @@ export function Counter() {
 For example, if the tenth click should reveal a **Reset** button, read `useSignalValue` in the component that decides whether to show it. You can subscribe to a computed boolean so React only renders when the threshold changes.
 
 ```tsx
-import { computed, useSignalValue, type Signal } from "@legendapp/reactive/signals"
+import { useComputed, useSignalValue, type Signal } from "@legendapp/reactive/signals"
 
 function Reset({ count }: { count: Signal<number> }) {
-    const visible = useSignalValue(computed(count, n => n >= 10))
+    const visible = useSignalValue(useComputed(count, n => n >= 10))
     return visible ? <button onClick={() => count.set(0)}>Reset</button> : null
 }
 ```
 
 ## React Native
 
-A progress callback can write to a signal even when the component displaying it is several levels down the tree. This example takes a subscription function that returns its cleanup.
+Pass the download's progress source to the label. Reactive reads `percent.get()` during render and subscribes with `percent.onChange(listener)` after commit. If the download is already at 63%, the first render shows 63%.
 
 ```tsx
-import { useEffect } from "react"
-import { Reactive } from "@legendapp/reactive/react-native"
-import { computed, useSignal } from "@legendapp/reactive/signals"
+import { Reactive, type Source } from "@legendapp/reactive/react-native"
+import { useComputed } from "@legendapp/reactive/signals"
 
-type Subscribe = (report: (percent: number) => void) => () => void
-
-export function Download({ subscribe }: { subscribe: Subscribe }) {
-    const percent = useSignal(0)
-    useEffect(() => subscribe(value => percent.set(value)), [percent, subscribe])
-
-    const progress = computed(percent, value => Math.floor(value) + "%")
-    const backgroundColor = computed(percent, value => value >= 100 ? "seagreen" : "slategray")
+export function Download({ percent }: { percent: Source<number> }) {
+    const progress = useComputed(percent, value => Math.floor(value) + "%")
+    const backgroundColor = useComputed(percent, value => value >= 100 ? "seagreen" : "slategray")
 
     return (
         <Reactive.View style={{ backgroundColor, padding: 8 }}>
@@ -90,6 +84,31 @@ export function Download({ subscribe }: { subscribe: Subscribe }) {
 ```
 
 Even if progress arrives in fractions, `progress` only notifies the label when the whole percentage changes. The background changes when the download reaches 100%.
+
+### What if I only have a callback?
+
+If your download manager provides both a current value and a change listener, wrap them with `source(getSnapshot, subscribe)` as in [Other stores](#other-stores). The snapshot supplies the first value. The listener tells Reactive when to read again.
+
+If the manager only sends events, the current percentage is unknown until it sends one. Here `subscribe` is a function your app provides. It accepts a progress callback and returns a cleanup function.
+
+```tsx
+import { useEffect } from "react"
+import { Reactive } from "@legendapp/reactive/react-native"
+import { useComputed, useSignal } from "@legendapp/reactive/signals"
+
+type Subscribe = (report: (percent: number) => void) => () => void
+
+export function DownloadEvents({ subscribe }: { subscribe: Subscribe }) {
+    const percent = useSignal<number | undefined>(undefined)
+    const label = useComputed(percent, n => n === undefined ? "Waiting…" : Math.floor(n) + "%")
+
+    useEffect(() => subscribe(percent.set), [subscribe, percent])
+
+    return <Reactive.Text>{label}</Reactive.Text>
+}
+```
+
+React runs the cleanup when the component unmounts or `subscribe` changes. Keep the function stable for the same download. Render `<DownloadEvents key={download.id} subscribe={subscribe} />` to reset the label when switching downloads. If events can arrive before this component mounts, store the latest value in the download manager so callers can read it synchronously.
 
 ### How text updates
 
@@ -133,7 +152,9 @@ batch(() => {
 // total.get() returns "45.00"
 ```
 
-`computed` takes explicit inputs. Its result is read-only, and subscribers only receive changes that differ by `Object.is`. Use `batch` to group synchronous writes to built-in signals. The `/core` entry works without React hooks. The `/signals` entry includes the hooks.
+Use `useComputed` inside components and `computed` outside React. Both take explicit inputs. `useComputed` keeps the same source across renders when the inputs stay the same. If the calculation also reads a prop, include it in the optional dependency list, for example `useComputed(count, n => n.toLocaleString(locale), [locale])`. Keep the number and order of inputs and dependencies fixed.
+
+The result is read-only, and subscribers only receive changes that differ by `Object.is`. Use `batch` to group synchronous writes to built-in signals. The `/core` entry works without React hooks. The `/signals` entry includes the hooks.
 
 ### Legend State
 
@@ -158,7 +179,7 @@ Use `@tanstack/react-query` 5.90 or later in v5 and your existing `QueryClientPr
 
 ```tsx
 import { Reactive } from "@legendapp/reactive/react"
-import { computed } from "@legendapp/reactive/signals"
+import { useComputed } from "@legendapp/reactive/signals"
 import { useQuerySignal } from "@legendapp/reactive/tanstack-query"
 
 type Job = { name: string, percent: number }
@@ -170,7 +191,7 @@ export function JobProgress({ id }: { id: string }) {
         enabled: false,
         select: selectPercent,
     })
-    const label = computed(percent, n => n == null ? "Waiting" : n + "%")
+    const label = useComputed(percent, n => n == null ? "Waiting" : n + "%")
     return <Reactive.output>{label}</Reactive.output>
 }
 ```
@@ -223,16 +244,17 @@ Here Reanimated drives position and opacity. The JavaScript source updates the b
 Wrap a synchronous snapshot reader and a subscription with `source`. The subscription must return a cleanup function. This example adapts an existing browser audio element.
 
 ```tsx
+import { useMemo } from "react"
 import { Reactive, source } from "@legendapp/reactive/react"
 
 export function PlaybackTime({ audio }: { audio: HTMLAudioElement }) {
-    const seconds = source(
+    const seconds = useMemo(() => source(
         () => Math.floor(audio.currentTime),
         notify => {
             audio.addEventListener("timeupdate", notify)
             return () => audio.removeEventListener("timeupdate", notify)
         },
-    )
+    ), [audio])
     return <Reactive.output>{seconds}</Reactive.output>
 }
 ```
