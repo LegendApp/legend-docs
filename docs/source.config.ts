@@ -43,6 +43,12 @@ export const motionDocs = defineDocs({
     },
 });
 
+export const reactiveDocs = defineDocs({
+    dir: 'content/reactive',
+    docs: { schema: frontmatterSchema },
+    meta: { schema: metaSchema },
+});
+
 export const blogPosts = defineCollections({
     type: 'doc',
     dir: 'content/blog',

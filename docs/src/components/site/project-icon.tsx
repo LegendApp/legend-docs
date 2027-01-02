@@ -1,4 +1,5 @@
 import {
+    Activity,
     AudioLines,
     Blocks,
     Code2,
@@ -17,6 +18,7 @@ const icons: Record<string, LucideIcon> = {
     list: List,
     state: Radio,
     motion: Sparkles,
+    reactive: Activity,
     spark: Blocks,
     diff: FileDiff,
     markdown: FileText,

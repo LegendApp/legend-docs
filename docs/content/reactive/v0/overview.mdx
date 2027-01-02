@@ -1,0 +1,215 @@
+---
+title: Legend Reactive
+description: Update text and styles directly from signals, observables, and query data in React and React Native.
+---
+
+A download screen might show the same file name, icon, and cancel button for a minute while the percentage changes hundreds of times. With Legend Reactive, the percentage label subscribes to progress. The screen can stay idle until the download finishes.
+
+Use Reactive for values that change on an existing element. Use React when a change should mount a component, switch branches, or update several parts of the screen in the same commit.
+
+[GitHub](https://github.com/LegendApp/legend-reactive) · [API and platform guides](https://github.com/LegendApp/legend-reactive/tree/main/docs)
+
+## Install
+
+```sh
+npm install @legendapp/reactive
+```
+
+- **Web** requires React 18 or later and React DOM. In a React Server Components app, put interactive examples in a client component.
+- **React Native** requires 0.80 or later and the New Architecture. Run `pod install` in the iOS directory and rebuild the app. Android uses autolinking.
+- **Expo** requires a development build for native labels. Expo Go uses the React Native Text fallback.
+
+The root import selects components for your platform. Use `@legendapp/reactive/native` if your TypeScript configuration resolves the web types in a native app. All integrations below are optional.
+
+## First example
+
+Try this counter on the web. Click the button to update the text and its color.
+
+```tsx
+import { Reactive } from "@legendapp/reactive"
+import { computed, useSignal } from "@legendapp/reactive/signals"
+
+export function Counter() {
+    const count = useSignal(0)
+    const label = computed(count, n => n === 1 ? "1 click" : n + " clicks")
+    const color = computed(count, n => n % 2 ? "royalblue" : "seagreen")
+
+    return (
+        <Reactive.button style={{ color }} onClick={() => count.set(count.get() + 1)}>
+            {label}
+        </Reactive.button>
+    )
+}
+```
+
+`useSignal(0)` creates one signal per mounted counter. Each click changes its value. Reactive writes the new text and color to the existing button without calling `Counter` again.
+
+| Expression | What happens when the value changes |
+| --- | --- |
+| `{count}` in a Reactive element | The element subscribes and updates directly. |
+| `{count.get()}` | React reads a snapshot. The displayed value waits for another render. |
+| `useSignalValue(count)` | React subscribes and renders the calling component. |
+
+For example, if the tenth click should reveal a **Reset** button, read `useSignalValue` in the component that decides whether to show it. You can subscribe to a computed boolean so React only renders when the threshold changes.
+
+```tsx
+import { computed, useSignalValue, type Signal } from "@legendapp/reactive/signals"
+
+function Reset({ count }: { count: Signal<number> }) {
+    const visible = useSignalValue(computed(count, n => n >= 10))
+    return visible ? <button onClick={() => count.set(0)}>Reset</button> : null
+}
+```
+
+## React Native
+
+A progress callback can write to a signal even when the component displaying it is several levels down the tree. This example takes a subscription function that returns its cleanup.
+
+```tsx
+import { useEffect } from "react"
+import { Reactive } from "@legendapp/reactive/native"
+import { computed, useSignal } from "@legendapp/reactive/signals"
+
+type Subscribe = (report: (percent: number) => void) => () => void
+
+export function Download({ subscribe }: { subscribe: Subscribe }) {
+    const percent = useSignal(0)
+    useEffect(() => subscribe(value => percent.set(value)), [percent, subscribe])
+
+    const progress = computed(percent, value => Math.floor(value) + "%")
+    const backgroundColor = computed(percent, value => value >= 100 ? "seagreen" : "slategray")
+
+    return (
+        <Reactive.View style={{ backgroundColor, padding: 8 }}>
+            <Reactive.Text numberOfLines={1} style={{ color: "white" }}>
+                {progress}
+            </Reactive.Text>
+        </Reactive.View>
+    )
+}
+```
+
+Even if progress arrives in fractions, `progress` only notifies the label when the whole percentage changes. The background changes when the download reaches 100%.
+
+### How text updates
+
+Give `Reactive.Text` one string, number, or source of either. Start with automatic sizing.
+
+- **Same size.** The native label can redraw the text without a React render or layout pass.
+- **New size.** React renders the label so Fabric can lay it out. The parent can stay idle.
+- **Fixed size.** If the design already reserves enough space, a simple single-line label with numeric width and height can skip measurement. It centers text vertically. Check the longest value and font scaling before fixing the size.
+
+Nested text, selectable text, unsupported props and missing native modules use the React Native Text fallback. If you see unexpected renders, check the [supported styles and fallback rules](https://github.com/LegendApp/legend-reactive/blob/main/docs/native.md) and make sure you rebuilt the native app.
+
+### Which styles can change?
+
+`Reactive.Text` accepts a reactive foreground color. `Reactive.View` accepts opacity, background color, transforms, shadows, elevation, border colors and corner radii. Pass a fresh array for a transform and let one source own the whole property. Keep layout properties such as padding and width in React.
+
+JavaScript sources update view styles with `setNativeProps`, which can involve Fabric. A view style update and a native label update have different costs.
+
+## Web elements
+
+Use `Reactive.div`, `Reactive.span`, `Reactive.p`, `Reactive.button` or `Reactive.output`. Pass a single reactive string or number as the child. Individual inline styles, CSS variables, `title`, `aria-label` and `data-*` attributes can also take sources.
+
+Server rendering reads the current snapshot. Use a separate source per request for user data and start hydration with the same value. Direct DOM writes are synchronous, so they can appear before a related React transition finishes. Keep changes that must appear together under one owner.
+
+## Connect your data
+
+### Built-in signals
+
+Use `signal(initial)` outside React and `useSignal(initial)` inside a component. Both expose `get()`, `set(value)` and `onChange(listener)`. The listener registration returns an unsubscribe function.
+
+```tsx
+import { batch, computed, signal } from "@legendapp/reactive/core"
+
+const price = signal(12)
+const quantity = signal(2)
+const total = computed([price, quantity], (p, q) => (p * q).toFixed(2))
+
+batch(() => {
+    price.set(15)
+    quantity.set(3)
+})
+// total.get() returns "45.00"
+```
+
+`computed` takes explicit inputs. Its result is read-only, and subscribers only receive changes that differ by `Object.is`. Use `batch` to group synchronous writes to built-in signals. The `/core` entry works without React hooks. The `/signals` entry includes the hooks.
+
+### Legend State
+
+Pass an observable field directly. There is no need to copy it into another signal.
+
+```tsx
+import { observable } from "@legendapp/state"
+import { Reactive } from "@legendapp/reactive"
+
+const player$ = observable({ elapsed: "0:00", duration: "3:42" })
+
+export function Elapsed() {
+    return <Reactive.span>{player$.elapsed}</Reactive.span>
+}
+```
+
+When the player calls `player$.elapsed.set("0:01")`, the span updates. Changing `duration` leaves it alone.
+
+### TanStack Query
+
+Use `@tanstack/react-query` 5.90 or later in v5 and your existing `QueryClientProvider`. If the screen already fetches the data, a row can subscribe to one field of the same query.
+
+```tsx
+import { Reactive } from "@legendapp/reactive"
+import { computed } from "@legendapp/reactive/signals"
+import { useQuerySignal } from "@legendapp/reactive/tanstack-query"
+
+type Job = { name: string, percent: number }
+const selectPercent = (job: Job) => job.percent
+
+export function JobProgress({ id }: { id: string }) {
+    const percent = useQuerySignal({
+        queryKey: ["job", id],
+        enabled: false,
+        select: selectPercent,
+    })
+    const label = computed(percent, n => n == null ? "Waiting" : n + "%")
+    return <Reactive.output>{label}</Reactive.output>
+}
+```
+
+`enabled: false` lets the screen own fetching. The row still receives cache updates. Set `subscribed: false` to disconnect while the screen is hidden. To let this observer fetch, provide a query function and omit `enabled: false`. Use TanStack's `useQuery` for loading and error UI or refetch controls.
+
+### Reanimated
+
+On React Native, pass a Reanimated 4 shared value or derived value directly. Reanimated handles timing and easing. Reactive sends changes to the linked native label on the UI runtime. Updates that need layout still involve JavaScript.
+
+```tsx
+import { Reactive } from "@legendapp/reactive/native"
+import { useDerivedValue, type SharedValue } from "react-native-reanimated"
+
+export function Readout({ offset }: { offset: SharedValue<number> }) {
+    const label = useDerivedValue(() => String(Math.round(offset.get())))
+    return <Reactive.Text>{label}</Reactive.Text>
+}
+```
+
+Configure Reanimated and Worklets in your app. A shared string color can also drive `style.color` while a JavaScript source supplies the text. Use Reanimated's `useDerivedValue` for shared inputs.
+
+### Other stores
+
+Wrap a synchronous snapshot reader and a subscription with `source`. The subscription must return a cleanup function. This example adapts an existing browser audio element.
+
+```tsx
+import { Reactive, source } from "@legendapp/reactive"
+
+export function PlaybackTime({ audio }: { audio: HTMLAudioElement }) {
+    const seconds = source(
+        () => Math.floor(audio.currentTime),
+        notify => {
+            audio.addEventListener("timeupdate", notify)
+            return () => audio.removeEventListener("timeupdate", notify)
+        },
+    )
+    return <Reactive.output>{seconds}</Reactive.output>
+}
+```
+
+Keep snapshots stable while the underlying value is unchanged. If a store already provides `get()` and `onChange(listener)` with cleanup, pass it directly.

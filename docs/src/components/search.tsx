@@ -117,6 +117,7 @@ function normalizePath(path: string, basePath: string) {
 function getLibraryScope(path: string): string | null {
     if (path === '/list' || path.startsWith('/list/')) return '/list';
     if (path === '/state' || path.startsWith('/state/')) return '/state';
+    if (path === '/reactive' || path.startsWith('/reactive/')) return '/reactive';
     if (path === '/motion' || path.startsWith('/motion/')) return '/motion';
 
     return null;

@@ -54,6 +54,17 @@ export const projects: Project[] = [
         highlights: ['Declarative animations', 'Springs + gestures', 'React Native + web'],
     },
     {
+        slug: 'reactive',
+        name: 'Legend Reactive',
+        category: 'library',
+        tagline: 'Update a label without rendering the screen.',
+        description: 'Connect text and styles directly to changing values in React and React Native.',
+        package: '@legendapp/reactive',
+        github: 'https://github.com/LegendApp/legend-reactive',
+        currentDocs: '/reactive/v0/overview/',
+        highlights: ['Direct updates', 'Observable inputs', 'React + React Native'],
+    },
+    {
         slug: 'spark',
         name: 'Legend Spark',
         category: 'framework',

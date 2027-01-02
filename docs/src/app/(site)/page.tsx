@@ -24,6 +24,7 @@ const descriptions: Record<string, string> = {
     list: 'Fast, flexible lists for React and React Native.',
     state: 'Reactive state, persistence, and sync.',
     motion: 'Simple animations for React Native.',
+    reactive: 'Direct updates to text and styles.',
     code: 'A full code editor for any text file.',
     'chat-history': 'Browse your local AI conversations.',
 };
@@ -79,13 +80,32 @@ function LibraryCard({ project }: { project: Project }) {
         <Link href={`/${project.slug}`} className="group block min-w-0 no-underline">
             <div className={`showcase-${project.slug} overflow-hidden rounded-2xl border border-white/10 transition-colors group-hover:border-white/25`}>
                 <div className="docs-image relative aspect-[1.3] overflow-hidden">
-                    <Image
-                        src={`/assets/showcase/${project.slug}-docs.png`}
-                        alt={`${project.name} documentation example`}
-                        width={1460}
-                        height={768}
-                        sizes="(max-width: 768px) 100vw, 380px"
-                    />
+                    {project.slug === 'reactive' ? (
+                        <div className="flex h-full flex-col justify-center gap-5 px-[9%]" aria-hidden="true">
+                            <div>
+                                <div className="flex items-center justify-between text-sm font-medium text-white">
+                                    <span>Downloading</span>
+                                    <span className="font-mono text-sky-300">68%</span>
+                                </div>
+                                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+                                    <div className="h-full w-[68%] rounded-full bg-sky-300" />
+                                </div>
+                            </div>
+                            <code className="text-xs leading-5 text-[#c4b5fd]">
+                                {'<Reactive.Text>'}<br />
+                                <span className="pl-4 text-sky-300">{'{progress}'}</span><br />
+                                {'</Reactive.Text>'}
+                            </code>
+                        </div>
+                    ) : (
+                        <Image
+                            src={`/assets/showcase/${project.slug}-docs.png`}
+                            alt={`${project.name} documentation example`}
+                            width={1460}
+                            height={768}
+                            sizes="(max-width: 768px) 100vw, 380px"
+                        />
+                    )}
                 </div>
             </div>
             <div className="mt-5 flex items-start gap-3">
@@ -311,7 +331,7 @@ export default function HomePage() {
 
                 <section aria-labelledby="libraries">
                     <SectionHeading id="libraries" title="Open-source libraries" text="For React and React Native, on npm." />
-                    <div className="grid gap-10 md:grid-cols-3 md:gap-6">
+                    <div className="grid gap-10 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
                         {libraries.map((project) => (
                             <LibraryCard key={project.slug} project={project} />
                         ))}

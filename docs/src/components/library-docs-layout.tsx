@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 type LibraryDocsLayoutProps = {
     tree: DocsLayoutProps['tree'];
     title: string;
-    libraryBase: 'list' | 'state' | 'motion';
+    libraryBase: 'list' | 'state' | 'motion' | 'reactive';
     versions: LibraryVersionConfig;
     children: ReactNode;
 };

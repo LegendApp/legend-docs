@@ -1,6 +1,6 @@
 import { appHomepages } from './projects';
 
-export function getFirstDocsPath(docType: 'list' | 'list4' | 'list1' | 'list2' | 'state' | 'motion' | 'state2'): string {
+export function getFirstDocsPath(docType: 'list' | 'list4' | 'list1' | 'list2' | 'state' | 'motion' | 'reactive' | 'state2'): string {
     if (docType === 'list') {
         return '/list/v3/overview';
     } else if (docType === 'list4') {
@@ -16,12 +16,14 @@ export function getFirstDocsPath(docType: 'list' | 'list4' | 'list1' | 'list2' |
     } else if (docType === 'motion') {
         return '/motion/v2/getting-started/introduction';
     }
+    if (docType === 'reactive') return '/reactive/v0/overview';
     return '/';
 }
 
 export function getDocumentationRedirect(pathname: string): string | undefined {
     const redirects: Record<string, Parameters<typeof getFirstDocsPath>[0]> = {
         '/list': 'list', '/list/v4': 'list4', '/list/v3': 'list', '/list/v2': 'list2', '/list/v1': 'list1',
+        '/reactive': 'reactive', '/reactive/v0': 'reactive',
         '/state/v3': 'state', '/state/v2': 'state2', '/motion': 'motion', '/motion/v2': 'motion',
     };
     const target = redirects[pathname.replace(/\/$/, '')];

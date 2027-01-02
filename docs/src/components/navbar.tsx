@@ -104,7 +104,7 @@ export function CustomNavbar({
             href: url,
             matches:
                 title === 'Libraries'
-                    ? ['/list', '/state', '/motion']
+                    ? ['/list', '/state', '/motion', '/reactive']
                     : title === 'Spark'
                       ? ['/spark']
                       : title === 'Demo Apps'
