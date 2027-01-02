@@ -19,14 +19,14 @@ npm install @legendapp/reactive
 - **React Native** requires 0.80 or later and the New Architecture. Run `pod install` in the iOS directory and rebuild the app. Android uses autolinking.
 - **Expo** requires a development build for native labels. Expo Go uses the React Native Text fallback.
 
-The root import selects components for your platform. Use `@legendapp/reactive/native` if your TypeScript configuration resolves the web types in a native app. All integrations below are optional.
+Import components from `@legendapp/reactive/react` on the web or `@legendapp/reactive/react-native` on iOS and Android. The package has no root import. All integrations below are optional.
 
 ## First example
 
 Try this counter on the web. Click the button to update the text and its color.
 
 ```tsx
-import { Reactive } from "@legendapp/reactive"
+import { Reactive } from "@legendapp/reactive/react"
 import { computed, useSignal } from "@legendapp/reactive/signals"
 
 export function Counter() {
@@ -67,7 +67,7 @@ A progress callback can write to a signal even when the component displaying it 
 
 ```tsx
 import { useEffect } from "react"
-import { Reactive } from "@legendapp/reactive/native"
+import { Reactive } from "@legendapp/reactive/react-native"
 import { computed, useSignal } from "@legendapp/reactive/signals"
 
 type Subscribe = (report: (percent: number) => void) => () => void
@@ -103,7 +103,7 @@ Nested text, selectable text, unsupported props and missing native modules use t
 
 ### Which styles can change?
 
-`Reactive.Text` accepts a reactive foreground color. `Reactive.View` accepts opacity, background color, transforms, shadows, elevation, border colors and corner radii. Pass a fresh array for a transform and let one source own the whole property. Keep layout properties such as padding and width in React.
+`Reactive.Text` accepts a reactive foreground color. `Reactive.View` accepts opacity, background color, transforms, shadows, elevation, border colors and corner radii. For JavaScript signals, pass a fresh array for a transform and let one source own the whole property. Keep layout properties such as padding and width in React.
 
 JavaScript sources update view styles with `setNativeProps`, which can involve Fabric. A view style update and a native label update have different costs.
 
@@ -141,7 +141,7 @@ Pass an observable field directly. There is no need to copy it into another sign
 
 ```tsx
 import { observable } from "@legendapp/state"
-import { Reactive } from "@legendapp/reactive"
+import { Reactive } from "@legendapp/reactive/react"
 
 const player$ = observable({ elapsed: "0:00", duration: "3:42" })
 
@@ -157,7 +157,7 @@ When the player calls `player$.elapsed.set("0:01")`, the span updates. Changing 
 Use `@tanstack/react-query` 5.90 or later in v5 and your existing `QueryClientProvider`. If the screen already fetches the data, a row can subscribe to one field of the same query.
 
 ```tsx
-import { Reactive } from "@legendapp/reactive"
+import { Reactive } from "@legendapp/reactive/react"
 import { computed } from "@legendapp/reactive/signals"
 import { useQuerySignal } from "@legendapp/reactive/tanstack-query"
 
@@ -182,7 +182,7 @@ export function JobProgress({ id }: { id: string }) {
 On React Native, pass a Reanimated 4 shared value or derived value directly. Reanimated handles timing and easing. Reactive sends changes to the linked native label on the UI runtime. Updates that need layout still involve JavaScript.
 
 ```tsx
-import { Reactive } from "@legendapp/reactive/native"
+import { Reactive } from "@legendapp/reactive/react-native"
 import { useDerivedValue, type SharedValue } from "react-native-reanimated"
 
 export function Readout({ offset }: { offset: SharedValue<number> }) {
@@ -193,12 +193,37 @@ export function Readout({ offset }: { offset: SharedValue<number> }) {
 
 Configure Reanimated and Worklets in your app. A shared string color can also drive `style.color` while a JavaScript source supplies the text. Use Reanimated's `useDerivedValue` for shared inputs.
 
+#### Animated view styles
+
+Pass a `useAnimatedStyle` result directly to `Reactive.View` or include it in a style array. You can also put shared values inside transforms, transform origins and shadow offsets.
+
+```tsx
+import { Reactive, type Source } from "@legendapp/reactive/react-native"
+import { useAnimatedStyle, type SharedValue } from "react-native-reanimated"
+
+export function Badge({ x, tint }: { x: SharedValue<number>, tint: Source<string> }) {
+    const fade = useAnimatedStyle(() => ({
+        opacity: Math.max(0, 1 - Math.abs(x.get()) / 200),
+    }))
+
+    return (
+        <Reactive.View style={[
+            { width: 40, height: 40, backgroundColor: tint },
+            fade,
+            { transform: [{ translateX: x }] },
+        ]} />
+    )
+}
+```
+
+Here Reanimated drives position and opacity. The JavaScript source updates the background color independently. Give each property one owner. For a JavaScript signal that drives a transform, pass the signal as the entire `transform` array. Keep the animated style attached and change its values to avoid remounting children when switching between plain and animated views.
+
 ### Other stores
 
 Wrap a synchronous snapshot reader and a subscription with `source`. The subscription must return a cleanup function. This example adapts an existing browser audio element.
 
 ```tsx
-import { Reactive, source } from "@legendapp/reactive"
+import { Reactive, source } from "@legendapp/reactive/react"
 
 export function PlaybackTime({ audio }: { audio: HTMLAudioElement }) {
     const seconds = source(
